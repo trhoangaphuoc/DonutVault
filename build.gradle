@@ -1,0 +1,55 @@
+plugins {
+    id 'fabric-loom' version '1.6-SNAPSHOT'
+    id 'maven-publish'
+}
+
+version = '1.0.0'
+group = 'com.donutvault'
+
+base {
+    archivesName = 'donutvault'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:1.21.1"
+    mappings "net.fabricmc:yarn:1.21.1+build.2:v2"
+    modImplementation "net.fabricmc:fabric-loader:0.16.10"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.106.0+1.21.1"
+
+    include "net.fabricmc.fabric-api:fabric-api"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filteringCharset "UTF-8"
+
+    from("src/main/resources") {
+        expand "version": project.version
+    }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(17) }
+    withSourcesJar()
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes 'Implementation-Title': 'DonutVault',
+                   'Implementation-Version': version,
+                   'Implementation-Vendor-Id': group
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+// Lưu ý: phiên bản fabric-loom / yarn / loader / fabric-api ở trên cần khớp với
+// kho Maven của Fabric cho Minecraft 1.21.1. Sửa lại nếu phiên bản đã thay đổi.

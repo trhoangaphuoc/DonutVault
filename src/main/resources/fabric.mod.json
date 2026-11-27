@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "donutvault",
+  "version": "${version}",
+  "name": "DonutVault",
+  "description": "Utility Client cho máy chủ Minecraft DonutSMP",
+  "authors": ["Xivuu"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/donutvault/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.donutvault.DonutVault"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,12 @@
+*.iml
+.gradle
+/build
+/out
+/run
+.idea
+*.iws
+*.ipr
+*.log
+*.orig
+.DS_Store
+target/
