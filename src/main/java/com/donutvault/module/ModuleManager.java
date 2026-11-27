@@ -25,6 +25,26 @@ public class ModuleManager {
     }
 
     /**
+     * Đăng ký toàn bộ module của dự án. Nên gọi trước loadAll().
+     */
+    public void registerDefaults() {
+        // Visuals & ESP
+        register(new NightVision());
+        register(new Freecam());
+        register(new ChestESP());
+        register(new ESP Spawner());
+        // Base & Entity Detection
+        register(new ChunkFinderBase());
+        register(new SusFinderChunk());
+        register(new ArtificialLightDetection());
+        register(new RedstoneSoundDetection());
+        register(new VillagerDetection());
+        // Mining & X-Ray
+        register(new AncientDebrisXRay());
+        register(new SeedXRay());
+    }
+
+    /**
      * Đăng ký một module mới vào danh sách quản lý.
      */
     public void register(Module module) {

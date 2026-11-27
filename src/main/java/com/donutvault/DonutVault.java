@@ -32,8 +32,8 @@ public class DonutVault implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("DonutVault đang khởi tạo...");
 
-        // Đăng ký module đầu tiên
-        moduleManager.register(new NightVision());
+        // Đăng ký toàn bộ module mặc định
+        moduleManager.registerDefaults();
         moduleManager.loadAll();
 
         // Vòng lặp tick & render của Fabric (chạy trên main thread, không phải render thread)
