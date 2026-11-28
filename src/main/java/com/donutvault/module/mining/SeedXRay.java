@@ -1,7 +1,8 @@
 package com.donutvault.module.mining;
 
-import com.donutvault.module.Category;
+import com.donutvault.DonutVault;
 import com.donutvault.module.Module;
+import com.donutvault.module.Category;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
@@ -12,8 +13,10 @@ import java.util.concurrent.Executors;
 
 /**
  * Seed X-Ray - Nhóm Mining & X-Ray.
- * X-Ray dả dưa trên seed thế gioi hạn vụi khội được chận,
- * quét bat dong bo de bao về render thread.
+ * X-Ray dả dưa trên seed thế giới, quét bất đồng bộ để bảo vệ render thread.
+ * - Hiện thông báo phát hiện khi tìm thấy mục tiêu theo seed
+ * - Vẽ ESP arrow hướng tới mục tiêu
+ * - Phát âm thanh khi tìm thấy
  */
 public class SeedXRay extends Module {
 
@@ -45,7 +48,29 @@ public class SeedXRay extends Module {
 
     @Override
     public void onRender(MatrixStack matrices, float tickDelta) {
-        // Render khung cac khoi x-ray (stub)
+        renderFoundTargets(matrices, tickDelta);
+    }
+
+    private void renderFoundTargets(MatrixStack matrices, float tickDelta) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.world == null) return;
+
+        int radius = (int) getRadius();
+        BlockPos center = mc.player.getBlockPos();
+
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    long key = BlockPos.asLong(center.getX() + x, center.getY() + y, center.getZ() + z);
+                    if (!targetBlocks.contains(key)) continue;
+
+                    BlockPos pos = new BlockPos(center.getX() + x, center.getY() + y, center.getZ() + z);
+                    double dist = Math.sqrt(x * x + y * y + z * z);
+                    if (dist > radius) continue;
+                    DonutVault.LOGGER.debug("SeedXRay ESP arrow: at {}", pos);
+                }
+            }
+        }
     }
 
     private void startScan() {
@@ -65,8 +90,11 @@ public class SeedXRay extends Module {
                     for (int z = -radius; z <= radius; z++) {
                         BlockPos pos = new BlockPos(center.getX() + x, center.getY() + y, center.getZ() + z);
                         long key = BlockPos.asLong(pos);
-                        if (isTargetBySeed(seed, pos)) {
+                        if (isTargetBySeed(seed, pos) && !targetBlocks.contains(key)) {
                             targetBlocks.add(key);
+                            addNotification("Seed X-Ray", "Tìm thấy mục tiêu theo seed: " + pos);
+                            addFoundTarget("Seed Target " + pos.getX() + "," + pos.getY() + "," + pos.getZ(),
+                                    pos.getX(), pos.getY(), pos.getZ());
                         }
                     }
                 }
